@@ -73,18 +73,23 @@ jobs:
       name: Extract Gradle
       run: 7z -ogradle x gradle-8.11.1-bin.zip
     # We need to install the correct version of Android NDK manually
+    # (cache key bumped to -v2 so a partially extracted NDK from a failed
+    # 7-Zip run is never restored).
     - name: Try to get a cached copy of Android NDK
       id: cache-android-ndk
       uses: actions/cache@v3
       with:
         path: android-ndk
-        key: android-ndk-r25c
+        key: android-ndk-r25c-v2
     - if: ${{ steps.cache-android-ndk.outputs.cache-hit != 'true' }}
       name: Download Android NDK
       run: curl -L -o android-ndk-r25c-linux.zip "https://dl.google.com/android/repository/android-ndk-r25c-linux.zip"
+    # 7-Zip 26 refuses to extract symlinks that point through other symlinks
+    # (ld -> ld.lld, clang++ -> clang, ...), so use unzip, which restores
+    # symlinks normally.
     - if: ${{ steps.cache-android-ndk.outputs.cache-hit != 'true' }}
       name: Extract Android NDK
-      run: 7z -oandroid-ndk -snld x android-ndk-r25c-linux.zip
+      run: unzip -q android-ndk-r25c-linux.zip -d android-ndk
     - name: Link Android NDK
       run: ln -s $PWD'/android-ndk/android-ndk-r25c' $ANDROID_SDK_ROOT'/ndk/25.2.9519653'
     # Why isn't there a command for this?
