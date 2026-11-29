@@ -45,7 +45,7 @@ android {
     }
     defaultConfig {
         val branding = getTouchHLEBranding()
-        applicationId = "org.touchhle.android"
+        applicationId = "com.abhyudayadityastudios.mihoyo.flyme2themoon"
         if (!branding.isEmpty()) {
             applicationIdSuffix = branding.lowercase()
         }
