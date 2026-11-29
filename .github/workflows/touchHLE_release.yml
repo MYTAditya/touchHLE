@@ -105,6 +105,11 @@ jobs:
         ANDROID_NDK: '/usr/local/lib/android/sdk/ndk/25.2.9519653'
         ANDROID_NDK_HOME: '/usr/local/lib/android/sdk/ndk/25.2.9519653'
         CMAKE: ${{ github.workspace }}/vendor/cmake/bin/cmake
+    # sdl2-sys's build.rs copies libSDL2.so into target/<triple>/release/deps
+    # and panics if that directory doesn't exist. Newer Cargo uses a different
+    # build directory layout and no longer creates it beforehand.
+    - name: Create cargo deps directory
+      run: mkdir -p target/aarch64-linux-android/release/deps
     # Don't attempt to run tests (can't run on Android).
     - name: Build for Android
       run: cd android && ../gradle/gradle-8.11.1/bin/gradle assembleRelease && mv app/build/outputs/apk/release/app-release.apk ../touchHLE.apk
