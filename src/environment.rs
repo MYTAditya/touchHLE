@@ -522,7 +522,7 @@ impl Environment {
         });
 
         let main_thread_init_routine = Coroutine::new(move |yielder, mut env: Environment| {
-            let res = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+            let res: Result<(), _> = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
                 env.with_yielder(yielder, move |env| {
                     echo!("CPU emulation begins now.");
                     // Some apps use the stack inside the static initializer.
